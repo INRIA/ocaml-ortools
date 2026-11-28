@@ -153,7 +153,8 @@ module Var = struct (* {{{ *)
   type t_int  = [`Int] t
 
   let new_int ({ variables; _ } as m) ~lb ~ub name =
-    if lb > ub then invalid_arg "required: lb <= ub";
+    if lb > ub then
+      invalid_arg (Format.sprintf "%s required: lb <= ub (%d <= %d)" name lb ub);
     let nvar = PB.make_integer_variable_proto
                  ~name ~domain:[Int64.of_int lb; Int64.of_int ub] ()
     in
@@ -192,7 +193,9 @@ module Var = struct (* {{{ *)
     if ref_is_positive x
     then match DynArray.get variables x with
          | Some { PB.domain = [ 0L; 1L ]; _ } -> (m, x)
-         | _ -> invalid_arg "not valid as a boolean variable"
+         | Some { PB.name = name; _ } ->
+            invalid_arg (Format.sprintf "'%s' not valid as a boolean variable" name)
+         | _ -> invalid_arg "variable not valid as a boolean variable"
     else invalid_arg "converting from negated boolean variable"
 
   let to_int (m, x) =
